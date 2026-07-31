@@ -105,7 +105,7 @@ export type orResponseObject = {
     cookies: Record<string, responseCookie>;
 };
 
-export class LrResponse<const response extends orResponseObject> {
+export class OrResponse<const response extends orResponseObject> {
     response: response;
 
     constructor(response: response) {
@@ -113,7 +113,7 @@ export class LrResponse<const response extends orResponseObject> {
     }
 
     status<const status extends number, const statusMessage extends string | undefined = undefined>(status: status, statusMessage?: statusMessage):
-        LrResponse<
+        OrResponse<
             simplify<
                 {
                     status: status;
@@ -128,7 +128,7 @@ export class LrResponse<const response extends orResponseObject> {
                 & Omit<response, 'status' | 'statusMessage'>
             >
         > {
-        return new LrResponse({
+        return new OrResponse({
             ...this.response,
             status,
             statusMessage: statusMessage ?? defaultStatusMessages[status as keyof typeof defaultStatusMessages] ?? '',
@@ -136,7 +136,7 @@ export class LrResponse<const response extends orResponseObject> {
     }
 
     header<const key extends string, const value extends string>(key: key, value: value):
-        LrResponse<
+        OrResponse<
             simplify<
                 Omit<response, 'headers'>
                 & {
@@ -144,7 +144,7 @@ export class LrResponse<const response extends orResponseObject> {
                 }
             >
         > {
-        return new LrResponse({
+        return new OrResponse({
             ...this.response,
             headers: {
                 ...this.response.headers,
@@ -154,8 +154,8 @@ export class LrResponse<const response extends orResponseObject> {
     }
 
     headers<const headers extends Record<string, string>>(headers: headers):
-        LrResponse<responseWithHeaders<response, headers>> {
-        return new LrResponse({
+        OrResponse<responseWithHeaders<response, headers>> {
+        return new OrResponse({
             ...this.response,
             headers: {
                 ...this.response.headers,
@@ -165,7 +165,7 @@ export class LrResponse<const response extends orResponseObject> {
     }
 
     json<const data extends jsonStringifyable>(data: data):
-        LrResponse<
+        OrResponse<
             simplify<
                 Omit<response, 'headers' | 'body'>
                 & {
@@ -174,7 +174,7 @@ export class LrResponse<const response extends orResponseObject> {
                 }
             >
         > {
-        return new LrResponse({
+        return new OrResponse({
             ...this.response,
             headers: {
                 ...this.response.headers,
@@ -188,7 +188,7 @@ export class LrResponse<const response extends orResponseObject> {
     }
 
     text<const text extends string>(text: text):
-        LrResponse<
+        OrResponse<
             simplify<
                 Omit<response, 'headers' | 'body'>
                 & {
@@ -197,7 +197,7 @@ export class LrResponse<const response extends orResponseObject> {
                 }
             >
         > {
-        return new LrResponse({
+        return new OrResponse({
             ...this.response,
             headers: {
                 ...this.response.headers,
@@ -211,7 +211,7 @@ export class LrResponse<const response extends orResponseObject> {
     }
 
     html<const html extends string>(html: html):
-        LrResponse<
+        OrResponse<
             simplify<
                 Omit<response, 'headers' | 'body'>
                 & {
@@ -220,7 +220,7 @@ export class LrResponse<const response extends orResponseObject> {
                 }
             >
         > {
-        return new LrResponse({
+        return new OrResponse({
             ...this.response,
             headers: {
                 ...this.response.headers,
@@ -234,7 +234,7 @@ export class LrResponse<const response extends orResponseObject> {
     }
 
     buffer<const buffer extends Buffer>(buffer: buffer):
-        LrResponse<
+        OrResponse<
             simplify<
                 Omit<response, 'headers' | 'body'>
                 & {
@@ -243,7 +243,7 @@ export class LrResponse<const response extends orResponseObject> {
                 }
             >
         > {
-        return new LrResponse({
+        return new OrResponse({
             ...this.response,
             headers: {
                 ...this.response.headers,
@@ -257,7 +257,7 @@ export class LrResponse<const response extends orResponseObject> {
     }
 
     type<const type extends string>(type: type):
-        LrResponse<
+        OrResponse<
             simplify<
                 Omit<response, 'headers'>
                 & {
@@ -265,7 +265,7 @@ export class LrResponse<const response extends orResponseObject> {
                 }
             >
         > {
-        return new LrResponse({
+        return new OrResponse({
             ...this.response,
             headers: {
                 ...this.response.headers,
@@ -275,7 +275,7 @@ export class LrResponse<const response extends orResponseObject> {
     }
 
     redirect<const url extends string>(url: url):
-        LrResponse<
+        OrResponse<
             simplify<
                 {
                     status: 307;
@@ -286,7 +286,7 @@ export class LrResponse<const response extends orResponseObject> {
                 Omit<response, 'status' | 'statusMessage' | 'headers' | 'body'>
             >
         > {
-        return new LrResponse({
+        return new OrResponse({
             ...this.response,
             status: 307,
             statusMessage: defaultStatusMessages[307],
@@ -303,7 +303,7 @@ export class LrResponse<const response extends orResponseObject> {
     }
 
     permanentRedirect<const url extends string>(url: url):
-        LrResponse<
+        OrResponse<
             simplify<
                 {
                     status: 308;
@@ -314,7 +314,7 @@ export class LrResponse<const response extends orResponseObject> {
                 Omit<response, 'status' | 'statusMessage' | 'headers' | 'body'>
             >
         > {
-        return new LrResponse({
+        return new OrResponse({
             ...this.response,
             status: 308,
             statusMessage: defaultStatusMessages[308],
@@ -335,7 +335,7 @@ export class LrResponse<const response extends orResponseObject> {
         const value extends string,
         const options extends Partial<responseCookieOptions> | undefined = undefined
     >(name: name, value: value, options?: options):
-        LrResponse<
+        OrResponse<
             simplify<
                 Omit<response, 'cookie'>
                 & {
@@ -356,7 +356,7 @@ export class LrResponse<const response extends orResponseObject> {
                 }
             >
         > {
-        return new LrResponse({
+        return new OrResponse({
             ...this.response,
             cookies: {
                 ...this.response.cookies,
@@ -377,7 +377,7 @@ export class LrResponse<const response extends orResponseObject> {
             { value: string } & Partial<responseCookieOptions>
         >
     >(cookies: cookies):
-        LrResponse<responseWithCookies<response, cookies>> {
+        OrResponse<responseWithCookies<response, cookies>> {
         let newCookies = Object.create(null) as Record<string, responseCookie>;
 
         for (const [name, { value, ...options }] of Object.entries(cookies)) {
@@ -390,7 +390,7 @@ export class LrResponse<const response extends orResponseObject> {
             };
         }
 
-        return new LrResponse({
+        return new OrResponse({
             ...this.response,
             cookies: {
                 ...this.response.cookies,
@@ -401,7 +401,7 @@ export class LrResponse<const response extends orResponseObject> {
 }
 
 export function orResponse() {
-    return new LrResponse({
+    return new OrResponse({
         status: 200,
         statusMessage: defaultStatusMessages[200],
         headers: {

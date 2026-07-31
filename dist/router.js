@@ -1,7 +1,7 @@
 // © 2026 Oscar Knap - Alle rechten voorbehouden
 import { orNext } from "./handler";
 import { LrHandler } from "./handler";
-import { LrResponse, } from "./response";
+import { OrResponse, } from "./response";
 export class LrRouter {
     pathPrefix;
     handlers;
@@ -75,8 +75,8 @@ export class LrRouter {
         if (response === orNext) {
             return orNext;
         }
-        if (!(response instanceof LrResponse)) {
-            throw new Error(`handler must return LrResponse, got typeof ${typeof response}`);
+        if (!(response instanceof OrResponse)) {
+            throw new Error(`handler must return OrResponse, got typeof ${typeof response}`);
         }
         return response;
     }
@@ -86,8 +86,8 @@ export class LrRouter {
             if (response === orNext) {
                 return orNext;
             }
-            if (!(response instanceof LrResponse)) {
-                throw new Error(`handler (${Array.isArray(match.handler.methods) ? match.handler.methods.join(', ') : match.handler.methods} ${match.handler.path}) must return LrResponse or orNext, got typeof ${typeof response}`);
+            if (!(response instanceof OrResponse)) {
+                throw new Error(`handler (${Array.isArray(match.handler.methods) ? match.handler.methods.join(', ') : match.handler.methods} ${match.handler.path}) must return OrResponse or orNext, got typeof ${typeof response}`);
             }
             return response;
         }
@@ -98,8 +98,8 @@ export class LrRouter {
                 if (response === orNext) {
                     continue;
                 }
-                if (!(response instanceof LrResponse)) {
-                    throw new Error(`handler must return LrResponse or orNext, got typeof ${typeof response}`);
+                if (!(response instanceof OrResponse)) {
+                    throw new Error(`handler must return OrResponse or orNext, got typeof ${typeof response}`);
                 }
                 return response;
             }

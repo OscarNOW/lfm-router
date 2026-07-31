@@ -1,5 +1,5 @@
 // © 2026 Oscar Knap - Alle rechten voorbehouden
-import { LrResponse } from "./response";
+import { OrResponse } from "./response";
 import { sendNodeResponse, transformNodeRequest } from "./node";
 import { orNext } from "./handler";
 import { LrRouter } from "./router";
@@ -29,14 +29,14 @@ class LrApp {
                 const routerResponse = await this.router.execute(req);
                 if (routerResponse === orNext) {
                     const noHandlerResponse = await this.noHandlerResponse(req);
-                    if (!(noHandlerResponse instanceof LrResponse)) {
-                        throw new Error(`noHandlerResponse must return LrResponse, got typeof ${typeof noHandlerResponse}`);
+                    if (!(noHandlerResponse instanceof OrResponse)) {
+                        throw new Error(`noHandlerResponse must return OrResponse, got typeof ${typeof noHandlerResponse}`);
                     }
                     response = noHandlerResponse;
                 }
                 else {
-                    if (!(routerResponse instanceof LrResponse)) {
-                        throw new Error(`handler must return LrResponse, got typeof ${typeof routerResponse}`);
+                    if (!(routerResponse instanceof OrResponse)) {
+                        throw new Error(`handler must return OrResponse, got typeof ${typeof routerResponse}`);
                     }
                     response = routerResponse;
                 }
@@ -46,8 +46,8 @@ class LrApp {
                     throw e;
                 }
                 const errorResponse = await this.errorResponseFunction(req, e);
-                if (!(errorResponse instanceof LrResponse)) {
-                    throw new Error(`errorResponseFunction must return LrResponse, got typeof ${typeof errorResponse}`);
+                if (!(errorResponse instanceof OrResponse)) {
+                    throw new Error(`errorResponseFunction must return OrResponse, got typeof ${typeof errorResponse}`);
                 }
                 response = errorResponse;
             }

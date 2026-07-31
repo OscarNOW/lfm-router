@@ -1,5 +1,5 @@
 import type z from "zod";
-import { type LrResponse, type orResponseObject, type httpMethod } from "./response";
+import { type OrResponse, type orResponseObject, type httpMethod } from "./response";
 import type { orHandlerRequest, orRequest, matchRequest, methodsDefinitionToMethods, pathDefinitionToParams, pathDefinitionToType } from "./types";
 import type { file } from "./node";
 export declare const orNext: "orNext" & {
@@ -16,17 +16,17 @@ type pathParts = ({
 })[];
 export declare function pathToParts(path: string): pathParts;
 export declare function match<const methods extends '*' | httpMethod | readonly httpMethod[], const path extends string, const testMethod extends httpMethod, const testPath extends `/${string}`>(methods: methods, path: path, testMethod: testMethod, testPath: testPath): matchRequest<methods, path, testMethod, testPath>;
-type orHandlerReturn = LrResponse<orResponseObject> | typeof orNext;
+type orHandlerReturn = OrResponse<orResponseObject> | typeof orNext;
 export type orHandlerCallback<method extends httpMethod, path extends `/${string}`, params extends Record<string, any>, // any, because it can be transformed with zod
-query extends Record<string, any>, // any, because it can be transformed with zod
-files extends Record<string, any>, // any, because it can be transformed with zod
-body extends any> = (req: orHandlerRequest<method, path, params, query, files, body>) => (orHandlerReturn | Promise<orHandlerReturn>);
+    query extends Record<string, any>, // any, because it can be transformed with zod
+    files extends Record<string, any>, // any, because it can be transformed with zod
+    body extends any> = (req: orHandlerRequest<method, path, params, query, files, body>) => (orHandlerReturn | Promise<orHandlerReturn>);
 export type generalValidations<methods extends '*' | httpMethod | readonly httpMethod[], path extends string> = null | {
     body?: z.ZodType;
     query?: z.ZodType<unknown, Record<string, string>>;
     params?: z.ZodType<unknown, pathDefinitionToParams<path>>;
     files?: z.ZodType<unknown, Record<string, file>>;
-    failResponse: (errors: orValidationErrors, req: orRequest<methodsDefinitionToMethods<methods>, pathDefinitionToType<path>>) => LrResponse<orResponseObject> | Promise<LrResponse<orResponseObject>>;
+    failResponse: (errors: orValidationErrors, req: orRequest<methodsDefinitionToMethods<methods>, pathDefinitionToType<path>>) => OrResponse<orResponseObject> | Promise<OrResponse<orResponseObject>>;
 };
 export type orValidationErrors = {
     bodyError: z.ZodError | null;
@@ -63,5 +63,5 @@ export declare function orHandler<const methods extends '*' | httpMethod | reado
 } ? z.output<validations['files']> : Record<string, file>, validations extends {
     body: any;
 } ? z.output<validations['body']> : unknown>>(methods: methods, path: path, validations: validations, callback: callback): LrHandler<methods, path, validations, callback>;
-export {};
+export { };
 //# sourceMappingURL=handler.d.ts.map

@@ -6,7 +6,7 @@ import { z } from "zod";
 import {
     orRouter, orHandler, orResponse, orNext,
     orApp, orFileSchema,
-    type httpMethod, type orRequest, type LrResponse,
+    type httpMethod, type orRequest, type OrResponse,
     type orHandlerRequest,
     type orRouterReturn, type orAppReturn,
     type orRouterRequirements,
@@ -41,9 +41,9 @@ test("orHandlerRequest shape with params, query and body", () => {
 
 // ─── orResponse builder ───
 
-test("orResponse builder returns LrResponse", () => {
+test("orResponse builder returns OrResponse", () => {
     const res = orResponse();
-    type _check = typeof res extends LrResponse<any> ? true : false;
+    type _check = typeof res extends OrResponse<any> ? true : false;
     const _v: _check = true;
 });
 
@@ -53,29 +53,29 @@ test("handler returning orNext only", () => {
     const h = orHandler("GET", "/pass", null, () => orNext);
     type Ret = ReturnType<typeof h.callback>;
     type _isLrNext = Ret extends typeof orNext ? true : false;
-    type _isResponse = Ret extends LrResponse<any> ? true : false;
+    type _isResponse = Ret extends OrResponse<any> ? true : false;
     const _a: _isLrNext = true;
     const _b: _isResponse = false;
 });
 
-test("handler returning LrResponse only", () => {
+test("handler returning OrResponse only", () => {
     const h = orHandler("GET", "/ok", null, () => {
         return orResponse().status(200).text("ok");
     });
     type Ret = ReturnType<typeof h.callback>;
     type _isLrNext = Ret extends typeof orNext ? true : false;
-    type _isResponse = Ret extends LrResponse<any> ? true : false;
+    type _isResponse = Ret extends OrResponse<any> ? true : false;
     const _a: _isLrNext = false;
     const _b: _isResponse = true;
 });
 
-test("handler can return both orNext and LrResponse", () => {
+test("handler can return both orNext and OrResponse", () => {
     const h = orHandler("GET", "/maybe", null, () => {
         return Math.random() > 0.5 ? orNext : orResponse().status(200).text("ok");
     });
     type Ret = ReturnType<typeof h.callback>;
     type _isLrNext = typeof orNext extends Ret ? true : false;
-    type _isResponse = LrResponse<any> extends Ret ? true : false;
+    type _isResponse = OrResponse<any> extends Ret ? true : false;
     const _a: _isLrNext = true;
     const _b: _isResponse = true;
 });
@@ -93,7 +93,7 @@ test("router with non-matching method returns orNext", () => {
     const _v: _isLrNext = true;
 });
 
-test("router with matching handler returns LrResponse", () => {
+test("router with matching handler returns OrResponse", () => {
     const router = orRouter("", [
         orHandler("GET", "/hello", null, () => {
             return orResponse().status(200).json({ message: "hello" });
@@ -102,7 +102,7 @@ test("router with matching handler returns LrResponse", () => {
     type Ret = orRouterReturn<typeof router, "GET", "/hello">;
     type _isLrNext = Ret extends typeof orNext ? true : false;
     const _a: _isLrNext = false;
-    type _isResponse = Ret extends LrResponse<any> ? true : false;
+    type _isResponse = Ret extends OrResponse<any> ? true : false;
     const _b: _isResponse = true;
 });
 
@@ -126,7 +126,7 @@ test("nested prefix /foo with extra path /foo/bar matches :id", () => {
     type Ret = orRouterReturn<typeof edgeRouter, "GET", "/foo/bar">;
     type _isLrNext = Ret extends typeof orNext ? true : false;
     const _a: _isLrNext = false;
-    type _isResponse = Ret extends LrResponse<any> ? true : false;
+    type _isResponse = Ret extends OrResponse<any> ? true : false;
     const _b: _isResponse = true;
 });
 
@@ -148,7 +148,7 @@ test("root param /:id matches path /hello", () => {
     type Ret = orRouterReturn<typeof rootParamRouter, "GET", "/hello">;
     type _isLrNext = Ret extends typeof orNext ? true : false;
     const _a: _isLrNext = false;
-    type _isResponse = Ret extends LrResponse<any> ? true : false;
+    type _isResponse = Ret extends OrResponse<any> ? true : false;
     const _b: _isResponse = true;
 });
 
@@ -174,7 +174,7 @@ test("deep nested path /a/b/c matches :id", () => {
     type Ret = orRouterReturn<typeof deepEdgeRouter, "GET", "/a/b/c">;
     type _isLrNext = Ret extends typeof orNext ? true : false;
     const _a: _isLrNext = false;
-    type _isResponse = Ret extends LrResponse<any> ? true : false;
+    type _isResponse = Ret extends OrResponse<any> ? true : false;
     const _b: _isResponse = true;
 });
 
@@ -213,72 +213,72 @@ test("orRequest non-GET has isHead as false", () => {
 
 test("orResponse.json sets Content-Type and body type", () => {
     const res = orResponse().json({ message: "hello" });
-    type BodyType = typeof res extends LrResponse<infer R> ? R["body"] : never;
+    type BodyType = typeof res extends OrResponse<infer R> ? R["body"] : never;
     type _isJson = BodyType extends { type: "json"; body: { message: "hello" } } ? true : false;
     const _v: _isJson = true;
 });
 
 test("orResponse.text sets Content-Type and body type", () => {
     const res = orResponse().status(201).text("created");
-    type BodyType = typeof res extends LrResponse<infer R> ? R["body"] : never;
+    type BodyType = typeof res extends OrResponse<infer R> ? R["body"] : never;
     type _isText = BodyType extends { type: "text"; body: "created" } ? true : false;
     const _v: _isText = true;
-    type StatusType = typeof res extends LrResponse<infer R> ? R["status"] : never;
+    type StatusType = typeof res extends OrResponse<infer R> ? R["status"] : never;
     type _is201 = StatusType extends 201 ? true : false;
     const _b: _is201 = true;
 });
 
 test("orResponse.html sets Content-Type to text/html", () => {
     const res = orResponse().html("<h1>hello</h1>");
-    type Headers = typeof res extends LrResponse<infer R> ? R["headers"] : never;
+    type Headers = typeof res extends OrResponse<infer R> ? R["headers"] : never;
     type _isHtml = Headers extends { "Content-Type": "text/html; charset=utf-8" } ? true : false;
     const _v: _isHtml = true;
 });
 
 test("orResponse.status changes status type", () => {
     const res = orResponse().status(404);
-    type Status = typeof res extends LrResponse<infer R> ? R["status"] : never;
+    type Status = typeof res extends OrResponse<infer R> ? R["status"] : never;
     type _is404 = Status extends 404 ? true : false;
     const _v: _is404 = true;
 });
 
 test("orResponse.header adds to headers type", () => {
     const res = orResponse().header("X-Custom", "value");
-    type Headers = typeof res extends LrResponse<infer R> ? R["headers"] : never;
+    type Headers = typeof res extends OrResponse<infer R> ? R["headers"] : never;
     type _hasCustom = Headers extends { "X-Custom": "value" } ? true : false;
     const _v: _hasCustom = true;
 });
 
 test("orResponse.redirect sets status 307 and Location header", () => {
     const res = orResponse().redirect("/next");
-    type Status = typeof res extends LrResponse<infer R> ? R["status"] : never;
+    type Status = typeof res extends OrResponse<infer R> ? R["status"] : never;
     type _is307 = Status extends 307 ? true : false;
     const _a: _is307 = true;
-    type Headers = typeof res extends LrResponse<infer R> ? R["headers"] : never;
+    type Headers = typeof res extends OrResponse<infer R> ? R["headers"] : never;
     type _hasLocation = Headers extends { Location: "/next" } ? true : false;
     const _b: _hasLocation = true;
 });
 
 test("orResponse.permanentRedirect sets status 308 and Location header", () => {
     const res = orResponse().permanentRedirect("/forever");
-    type Status = typeof res extends LrResponse<infer R> ? R["status"] : never;
+    type Status = typeof res extends OrResponse<infer R> ? R["status"] : never;
     type _is308 = Status extends 308 ? true : false;
     const _a: _is308 = true;
-    type Headers = typeof res extends LrResponse<infer R> ? R["headers"] : never;
+    type Headers = typeof res extends OrResponse<infer R> ? R["headers"] : never;
     type _hasLocation = Headers extends { Location: "/forever" } ? true : false;
     const _b: _hasLocation = true;
 });
 
 test("orResponse.buffer sets Content-Type octet-stream", () => {
     const res = orResponse().type("application/octet-stream").buffer(Buffer.from("abc"));
-    type Headers = typeof res extends LrResponse<infer R> ? R["headers"] : never;
+    type Headers = typeof res extends OrResponse<infer R> ? R["headers"] : never;
     type _isOctet = Headers extends { "Content-Type": "application/octet-stream" } ? true : false;
     const _v: _isOctet = true;
 });
 
 test("orResponse.type overrides Content-Type", () => {
     const res = orResponse().type("application/xml");
-    type Headers = typeof res extends LrResponse<infer R> ? R["headers"] : never;
+    type Headers = typeof res extends OrResponse<infer R> ? R["headers"] : never;
     type _isXml = Headers extends { "Content-Type": "application/xml" } ? true : false;
     const _v: _isXml = true;
 });
@@ -292,10 +292,10 @@ test("router with wildcard method matches any method", () => {
         }),
     ]);
     type RetGet = orRouterReturn<typeof router, "GET", "/wild">;
-    type _isResponse = RetGet extends LrResponse<any> ? true : false;
+    type _isResponse = RetGet extends OrResponse<any> ? true : false;
     const _a: _isResponse = true;
     type RetPost = orRouterReturn<typeof router, "POST", "/wild">;
-    type _isResponsePost = RetPost extends LrResponse<any> ? true : false;
+    type _isResponsePost = RetPost extends OrResponse<any> ? true : false;
     const _b: _isResponsePost = true;
 });
 
@@ -309,13 +309,13 @@ const restRouter = orRouter("", [
 
 test("rest route matches extra path segments", () => {
     type Ret = orRouterReturn<typeof restRouter, "GET", "/files/a/b">;
-    type _isResponse = Ret extends LrResponse<any> ? true : false;
+    type _isResponse = Ret extends OrResponse<any> ? true : false;
     const _v: _isResponse = true;
 });
 
 test("rest route matches path with zero extra segments", () => {
     type Ret = orRouterReturn<typeof restRouter, "GET", "/files">;
-    type _isResponse = Ret extends LrResponse<any> ? true : false;
+    type _isResponse = Ret extends OrResponse<any> ? true : false;
     const _v: _isResponse = true;
 });
 
@@ -330,7 +330,7 @@ const fallthroughRouter = orRouter("", [
 
 test("router fallthrough: first handler returns orNext, second returns response", () => {
     type Ret = orRouterReturn<typeof fallthroughRouter, "GET", "/chain">;
-    type _isResponse = Ret extends LrResponse<any> ? true : false;
+    type _isResponse = Ret extends OrResponse<any> ? true : false;
     const _v: _isResponse = true;
 });
 
@@ -355,10 +355,10 @@ test("router with multiple handlers on different paths resolves correctly", () =
         orHandler("GET", "/b", null, () => orResponse().text("b")),
     ]);
     type RetA = orRouterReturn<typeof router, "GET", "/a">;
-    type _isResponseA = RetA extends LrResponse<any> ? true : false;
+    type _isResponseA = RetA extends OrResponse<any> ? true : false;
     const _a: _isResponseA = true;
     type RetB = orRouterReturn<typeof router, "GET", "/b">;
-    type _isResponseB = RetB extends LrResponse<any> ? true : false;
+    type _isResponseB = RetB extends OrResponse<any> ? true : false;
     const _b: _isResponseB = true;
 });
 
@@ -372,7 +372,7 @@ const prefixedRouter = orRouter("/api", [
 
 test("top-level router with /api prefix matches full path /api/status", () => {
     type Ret = orRouterReturn<typeof prefixedRouter, "GET", "/api/status">;
-    type _isResponse = Ret extends LrResponse<any> ? true : false;
+    type _isResponse = Ret extends OrResponse<any> ? true : false;
     const _v: _isResponse = true;
 });
 
@@ -384,7 +384,7 @@ const showsRouter = orRouter("/shows", [
 
 test("top-level router /shows with root handler matches path /shows", () => {
     type Ret = orRouterReturn<typeof showsRouter, "GET", "/shows">;
-    type _isResponse = Ret extends LrResponse<any> ? true : false;
+    type _isResponse = Ret extends OrResponse<any> ? true : false;
     const _v: _isResponse = true;
 });
 
@@ -409,7 +409,7 @@ const tripleCookiesRootRouter = orRouter("", [
 
 test("router -> router -> router /cookies -> handler GET / return type matches /cookies", () => {
     type Ret = orRouterReturn<typeof tripleCookiesRootRouter, "GET", "/cookies">;
-    type _isResponse = Ret extends LrResponse<any> ? true : false;
+    type _isResponse = Ret extends OrResponse<any> ? true : false;
     const _a: _isResponse = true;
     type _isLrNext = typeof orNext extends Ret ? true : false;
     const _b: _isLrNext = false;
@@ -574,7 +574,7 @@ test("handler with array methods infers callback method type as union", () => {
         return orResponse().text("multi");
     });
     type Ret = ReturnType<typeof h.callback>;
-    type _isResponse = Ret extends LrResponse<any> ? true : false;
+    type _isResponse = Ret extends OrResponse<any> ? true : false;
     const _v: _isResponse = true;
 });
 
@@ -590,7 +590,7 @@ const multiSegmentPrefixRouter = orRouter("", [
 
 test("nested multi-segment prefix /foo/bar with param matches /foo/bar/baz", () => {
     type Ret = orRouterReturn<typeof multiSegmentPrefixRouter, "GET", "/foo/bar/baz">;
-    type _isResponse = Ret extends LrResponse<any> ? true : false;
+    type _isResponse = Ret extends OrResponse<any> ? true : false;
     const _v: _isResponse = true;
 });
 
@@ -618,7 +618,7 @@ test("non-root router /api with nested /foo consumes /api/foo, no match", () => 
 
 test("non-root router /api with nested /foo matches /api/foo/bar", () => {
     type Ret = orRouterReturn<typeof nonRootFullPathRouter, "GET", "/api/foo/bar">;
-    type _isResponse = Ret extends LrResponse<any> ? true : false;
+    type _isResponse = Ret extends OrResponse<any> ? true : false;
     const _v: _isResponse = true;
 });
 
@@ -635,7 +635,7 @@ const siblingFallthroughRouter = orRouter("", [
 
 test("sibling route catches fallthrough when nested route returns orNext", () => {
     type Ret = orRouterReturn<typeof siblingFallthroughRouter, "GET", "/api/feature">;
-    type _isResponse = Ret extends LrResponse<any> ? true : false;
+    type _isResponse = Ret extends OrResponse<any> ? true : false;
     const _v: _isResponse = true;
 });
 

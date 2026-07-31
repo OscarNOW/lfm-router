@@ -6,7 +6,7 @@ const MAX_FIELDS = 100;
 
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { orRequest } from "./types";
-import type { LrResponse, orResponseObject, httpMethod } from "./response";
+import type { OrResponse, orResponseObject, httpMethod } from "./response";
 
 import { httpMethods } from "./response";
 

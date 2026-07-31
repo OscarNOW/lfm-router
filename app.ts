@@ -1,6 +1,6 @@
 // © 2026 Oscar Knap - Alle rechten voorbehouden
 
-import { LrResponse } from "./response";
+import { OrResponse } from "./response";
 import { sendNodeResponse, transformNodeRequest } from "./node";
 import { orNext } from "./handler";
 import { LrRouter } from "./router";
@@ -13,17 +13,17 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 
 type generalErrorResponseFunction =
     (req: orRequest<httpMethod, `/${string}`>, error: unknown)
-        => LrResponse<orResponseObject> | Promise<LrResponse<orResponseObject>>;
+        => OrResponse<orResponseObject> | Promise<OrResponse<orResponseObject>>;
 
 type noHandlerResponseFunction =
     (req: orRequest<httpMethod, `/${string}`>)
-        => LrResponse<orResponseObject> | Promise<LrResponse<orResponseObject>>;
+        => OrResponse<orResponseObject> | Promise<OrResponse<orResponseObject>>;
 
 type generalAddResponseHeaders =
-    (req: orRequest<httpMethod, `/${string}`>, res: LrResponse<orResponseObject>) => Record<string, string> | Promise<Record<string, string>>;
+    (req: orRequest<httpMethod, `/${string}`>, res: OrResponse<orResponseObject>) => Record<string, string> | Promise<Record<string, string>>;
 
 type generalAddResponseCookies =
-    (req: orRequest<httpMethod, `/${string}`>, res: LrResponse<orResponseObject>) =>
+    (req: orRequest<httpMethod, `/${string}`>, res: OrResponse<orResponseObject>) =>
         Record<
             string,
             { value: string; } & Partial<responseCookieOptions>
@@ -38,7 +38,7 @@ type generalAddResponseCookies =
 class LrApp<
     const pathPrefix extends '' | `/${string}`,
     const handlers extends readonly generalHandlerOrRouter[],
-    const errorResponse extends LrResponse<orResponseObject>,
+    const errorResponse extends OrResponse<orResponseObject>,
     const noHandlerResponse extends noHandlerResponseFunction,
     const errorResponseFunction extends generalErrorResponseFunction | undefined,
     const addResponseHeaders extends generalAddResponseHeaders | undefined,
@@ -67,25 +67,25 @@ class LrApp<
     async execute<const testMethod extends httpMethod, const testPath extends `/${string}`>(req: orRequest<testMethod, testPath>): Promise<orAppReturn<this, testMethod, testPath>> {
         try {
 
-            let response: LrResponse<orResponseObject>;
+            let response: OrResponse<orResponseObject>;
 
             try {
-                const routerResponse: LrResponse<orResponseObject> | typeof orNext = await this.router.execute(req);
+                const routerResponse: OrResponse<orResponseObject> | typeof orNext = await this.router.execute(req);
 
                 if (routerResponse === orNext) {
                     const noHandlerResponse = await this.noHandlerResponse(req);
 
-                    if (!(noHandlerResponse instanceof LrResponse)) {
-                        throw new Error(`noHandlerResponse must return LrResponse, got typeof ${typeof noHandlerResponse}`);
+                    if (!(noHandlerResponse instanceof OrResponse)) {
+                        throw new Error(`noHandlerResponse must return OrResponse, got typeof ${typeof noHandlerResponse}`);
                     }
 
                     response = noHandlerResponse;
                 } else {
-                    if (!((routerResponse as any) instanceof LrResponse)) {
-                        throw new Error(`handler must return LrResponse, got typeof ${typeof routerResponse}`);
+                    if (!((routerResponse as any) instanceof OrResponse)) {
+                        throw new Error(`handler must return OrResponse, got typeof ${typeof routerResponse}`);
                     }
 
-                    response = routerResponse as LrResponse<orResponseObject>;
+                    response = routerResponse as OrResponse<orResponseObject>;
                 }
             } catch (e) {
                 if (!this.errorResponseFunction) {
@@ -94,8 +94,8 @@ class LrApp<
 
                 const errorResponse = await this.errorResponseFunction(req, e);
 
-                if (!(errorResponse instanceof LrResponse)) {
-                    throw new Error(`errorResponseFunction must return LrResponse, got typeof ${typeof errorResponse}`);
+                if (!(errorResponse instanceof OrResponse)) {
+                    throw new Error(`errorResponseFunction must return OrResponse, got typeof ${typeof errorResponse}`);
                 }
 
                 response = errorResponse;
@@ -108,7 +108,7 @@ class LrApp<
 
             if (this.addResponseCookies) {
                 const cookies = await this.addResponseCookies(req, response);
-                response = response.cookies(cookies) as LrResponse<orResponseObject>;
+                response = response.cookies(cookies) as OrResponse<orResponseObject>;
             }
 
             return response.response as orAppReturn<this, testMethod, testPath>;
@@ -193,10 +193,10 @@ type responseCookiesWrapper<
 type responseWrapper<
     addResponseHeaders extends generalAddResponseHeaders | undefined,
     addResponseCookies extends generalAddResponseCookies | undefined,
-    response extends LrResponse<orResponseObject>
+    response extends OrResponse<orResponseObject>
 > =
-    response extends LrResponse<infer responseObject>
-    ? LrResponse<
+    response extends OrResponse<infer responseObject>
+    ? OrResponse<
         responseHeadersWrapper<addResponseHeaders,
             responseCookiesWrapper<addResponseCookies,
                 responseObject
@@ -209,7 +209,7 @@ export type orAppReturn<
     app extends LrApp<
         '' | `/${string}`,
         readonly generalHandlerOrRouter[],
-        LrResponse<orResponseObject>,
+        OrResponse<orResponseObject>,
         noHandlerResponseFunction,
         generalErrorResponseFunction | undefined,
         generalAddResponseHeaders | undefined,
@@ -234,7 +234,7 @@ export type orAppReturn<
         | responseWrapper<addResponseHeaders, addResponseCookies, (
             errorResponseFunction extends (...args: any[]) => infer returnErrorResponseFunction
             ? (
-                Awaited<returnErrorResponseFunction> extends LrResponse<orResponseObject>
+                Awaited<returnErrorResponseFunction> extends OrResponse<orResponseObject>
                 ? Awaited<returnErrorResponseFunction>
                 : never
             )
@@ -252,7 +252,7 @@ export type orAppRequirements<
     app extends LrApp<
         '' | `/${string}`,
         readonly generalHandlerOrRouter[],
-        LrResponse<orResponseObject>,
+        OrResponse<orResponseObject>,
         noHandlerResponseFunction,
         generalErrorResponseFunction | undefined,
         generalAddResponseHeaders | undefined,
@@ -267,7 +267,7 @@ export function orApp<
     const pathPrefix extends '' | `/${string}`,
     const handlers extends readonly generalHandlerOrRouter[],
     const options extends {
-        errorResponse: LrResponse<orResponseObject>;
+        errorResponse: OrResponse<orResponseObject>;
         noHandlerResponse: noHandlerResponseFunction;
         errorResponseFunction?: generalErrorResponseFunction;
         addResponseHeaders?: generalAddResponseHeaders;

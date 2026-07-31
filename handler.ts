@@ -1,7 +1,7 @@
 // © 2026 Oscar Knap - Alle rechten voorbehouden
 
 import type z from "zod";
-import { type LrResponse, type orResponseObject, type httpMethod, httpMethods } from "./response";
+import { type OrResponse, type orResponseObject, type httpMethod, httpMethods } from "./response";
 import type { orHandlerRequest, orRequest, matchRequest, methodsDefinitionToMethods, pathDefinitionToParams, pathDefinitionToType } from "./types";
 import type { file } from "./node";
 
@@ -196,7 +196,7 @@ function parseParams(pathPrefix: string, path: string, reqPath: string): Record<
     return params;
 }
 
-type orHandlerReturn = LrResponse<orResponseObject> | typeof orNext;
+type orHandlerReturn = OrResponse<orResponseObject> | typeof orNext;
 
 export type orHandlerCallback<
     method extends httpMethod,
@@ -220,7 +220,7 @@ export type generalValidations<
     failResponse: (
         errors: orValidationErrors,
         req: orRequest<methodsDefinitionToMethods<methods>, pathDefinitionToType<path>>
-    ) => LrResponse<orResponseObject> | Promise<LrResponse<orResponseObject>>;
+    ) => OrResponse<orResponseObject> | Promise<OrResponse<orResponseObject>>;
 };
 
 export type orValidationErrors = {

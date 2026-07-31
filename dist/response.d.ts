@@ -76,20 +76,20 @@ export type orResponseObject = {
     headers: Record<string, string>;
     cookies: Record<string, responseCookie>;
 };
-export declare class LrResponse<const response extends orResponseObject> {
+export declare class OrResponse<const response extends orResponseObject> {
     response: response;
     constructor(response: response);
-    status<const status extends number, const statusMessage extends string | undefined = undefined>(status: status, statusMessage?: statusMessage): LrResponse<simplify<{
+    status<const status extends number, const statusMessage extends string | undefined = undefined>(status: status, statusMessage?: statusMessage): OrResponse<simplify<{
         status: status;
         statusMessage: statusMessage extends undefined ? (status extends keyof typeof defaultStatusMessages ? (typeof defaultStatusMessages)[status] : '') : statusMessage;
     } & Omit<response, 'status' | 'statusMessage'>>>;
-    header<const key extends string, const value extends string>(key: key, value: value): LrResponse<simplify<Omit<response, 'headers'> & {
+    header<const key extends string, const value extends string>(key: key, value: value): OrResponse<simplify<Omit<response, 'headers'> & {
         headers: simplify<Omit<response['headers'], key> & {
             [x in key]: value;
         }>;
     }>>;
-    headers<const headers extends Record<string, string>>(headers: headers): LrResponse<responseWithHeaders<response, headers>>;
-    json<const data extends jsonStringifyable>(data: data): LrResponse<simplify<Omit<response, 'headers' | 'body'> & {
+    headers<const headers extends Record<string, string>>(headers: headers): OrResponse<responseWithHeaders<response, headers>>;
+    json<const data extends jsonStringifyable>(data: data): OrResponse<simplify<Omit<response, 'headers' | 'body'> & {
         headers: simplify<Omit<response['headers'], 'Content-Type'> & {
             'Content-Type': 'application/json; charset=utf-8';
         }>;
@@ -98,7 +98,7 @@ export declare class LrResponse<const response extends orResponseObject> {
             body: data;
         };
     }>>;
-    text<const text extends string>(text: text): LrResponse<simplify<Omit<response, 'headers' | 'body'> & {
+    text<const text extends string>(text: text): OrResponse<simplify<Omit<response, 'headers' | 'body'> & {
         headers: simplify<Omit<response['headers'], 'Content-Type'> & {
             'Content-Type': 'text/plain; charset=utf-8';
         }>;
@@ -107,7 +107,7 @@ export declare class LrResponse<const response extends orResponseObject> {
             body: text;
         };
     }>>;
-    html<const html extends string>(html: html): LrResponse<simplify<Omit<response, 'headers' | 'body'> & {
+    html<const html extends string>(html: html): OrResponse<simplify<Omit<response, 'headers' | 'body'> & {
         headers: simplify<Omit<response['headers'], 'Content-Type'> & {
             'Content-Type': 'text/html; charset=utf-8';
         }>;
@@ -116,7 +116,7 @@ export declare class LrResponse<const response extends orResponseObject> {
             body: html;
         };
     }>>;
-    buffer<const buffer extends Buffer>(buffer: buffer): LrResponse<simplify<Omit<response, 'headers' | 'body'> & {
+    buffer<const buffer extends Buffer>(buffer: buffer): OrResponse<simplify<Omit<response, 'headers' | 'body'> & {
         headers: simplify<Omit<response['headers'], 'Content-Type'> & {
             'Content-Type': 'application/octet-stream';
         }>;
@@ -125,12 +125,12 @@ export declare class LrResponse<const response extends orResponseObject> {
             body: buffer;
         };
     }>>;
-    type<const type extends string>(type: type): LrResponse<simplify<Omit<response, 'headers'> & {
+    type<const type extends string>(type: type): OrResponse<simplify<Omit<response, 'headers'> & {
         headers: simplify<Omit<response['headers'], 'Content-Type'> & {
             'Content-Type': type;
         }>;
     }>>;
-    redirect<const url extends string>(url: url): LrResponse<simplify<{
+    redirect<const url extends string>(url: url): OrResponse<simplify<{
         status: 307;
         statusMessage: (typeof defaultStatusMessages)[307];
         headers: simplify<Omit<response['headers'], 'Location' | 'Content-Type'> & {
@@ -142,7 +142,7 @@ export declare class LrResponse<const response extends orResponseObject> {
             body: '';
         };
     } & Omit<response, 'status' | 'statusMessage' | 'headers' | 'body'>>>;
-    permanentRedirect<const url extends string>(url: url): LrResponse<simplify<{
+    permanentRedirect<const url extends string>(url: url): OrResponse<simplify<{
         status: 308;
         statusMessage: (typeof defaultStatusMessages)[308];
         headers: simplify<Omit<response['headers'], 'Location' | 'Content-Type'> & {
@@ -154,7 +154,7 @@ export declare class LrResponse<const response extends orResponseObject> {
             body: '';
         };
     } & Omit<response, 'status' | 'statusMessage' | 'headers' | 'body'>>>;
-    cookie<const name extends string, const value extends string, const options extends Partial<responseCookieOptions> | undefined = undefined>(name: name, value: value, options?: options): LrResponse<simplify<Omit<response, 'cookie'> & {
+    cookie<const name extends string, const value extends string, const options extends Partial<responseCookieOptions> | undefined = undefined>(name: name, value: value, options?: options): OrResponse<simplify<Omit<response, 'cookie'> & {
         cookies: simplify<Omit<response['cookies'], name> & {
             [key in name]: {
                 value: value;
@@ -164,9 +164,9 @@ export declare class LrResponse<const response extends orResponseObject> {
     }>>;
     cookies<const cookies extends Record<string, {
         value: string;
-    } & Partial<responseCookieOptions>>>(cookies: cookies): LrResponse<responseWithCookies<response, cookies>>;
+    } & Partial<responseCookieOptions>>>(cookies: cookies): OrResponse<responseWithCookies<response, cookies>>;
 }
-export declare function orResponse(): LrResponse<{
+export declare function orResponse(): OrResponse<{
     readonly status: 200;
     readonly statusMessage: "OK";
     readonly headers: {
@@ -178,5 +178,5 @@ export declare function orResponse(): LrResponse<{
     };
     readonly cookies: {};
 }>;
-export {};
+export { };
 //# sourceMappingURL=response.d.ts.map

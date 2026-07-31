@@ -1,7 +1,7 @@
 // © 2026 Oscar Knap - Alle rechten voorbehouden
 
 import { orHandler, orApp, orRouter, orNext, orResponse, orFileSchema } from ".";
-import type { orRouterReturn, orRouterRequirements, orAppReturn, orAppRequirements, LrResponse } from ".";
+import type { orRouterReturn, orRouterRequirements, orAppReturn, orAppRequirements, OrResponse } from ".";
 import { z } from 'zod';
 
 const handler1 = orHandler('*', '/foo/*', {

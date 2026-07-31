@@ -29,20 +29,20 @@ export const defaultResponseCookieOptions = {
     /** 60 * 60 * 24 * 365 */
     maxAge: 31536000,
 };
-export class LrResponse {
+export class OrResponse {
     response;
     constructor(response) {
         this.response = response;
     }
     status(status, statusMessage) {
-        return new LrResponse({
+        return new OrResponse({
             ...this.response,
             status,
             statusMessage: statusMessage ?? defaultStatusMessages[status] ?? '',
         });
     }
     header(key, value) {
-        return new LrResponse({
+        return new OrResponse({
             ...this.response,
             headers: {
                 ...this.response.headers,
@@ -51,7 +51,7 @@ export class LrResponse {
         });
     }
     headers(headers) {
-        return new LrResponse({
+        return new OrResponse({
             ...this.response,
             headers: {
                 ...this.response.headers,
@@ -60,7 +60,7 @@ export class LrResponse {
         });
     }
     json(data) {
-        return new LrResponse({
+        return new OrResponse({
             ...this.response,
             headers: {
                 ...this.response.headers,
@@ -73,7 +73,7 @@ export class LrResponse {
         });
     }
     text(text) {
-        return new LrResponse({
+        return new OrResponse({
             ...this.response,
             headers: {
                 ...this.response.headers,
@@ -86,7 +86,7 @@ export class LrResponse {
         });
     }
     html(html) {
-        return new LrResponse({
+        return new OrResponse({
             ...this.response,
             headers: {
                 ...this.response.headers,
@@ -99,7 +99,7 @@ export class LrResponse {
         });
     }
     buffer(buffer) {
-        return new LrResponse({
+        return new OrResponse({
             ...this.response,
             headers: {
                 ...this.response.headers,
@@ -112,7 +112,7 @@ export class LrResponse {
         });
     }
     type(type) {
-        return new LrResponse({
+        return new OrResponse({
             ...this.response,
             headers: {
                 ...this.response.headers,
@@ -121,7 +121,7 @@ export class LrResponse {
         });
     }
     redirect(url) {
-        return new LrResponse({
+        return new OrResponse({
             ...this.response,
             status: 307,
             statusMessage: defaultStatusMessages[307],
@@ -137,7 +137,7 @@ export class LrResponse {
         });
     }
     permanentRedirect(url) {
-        return new LrResponse({
+        return new OrResponse({
             ...this.response,
             status: 308,
             statusMessage: defaultStatusMessages[308],
@@ -153,7 +153,7 @@ export class LrResponse {
         });
     }
     cookie(name, value, options) {
-        return new LrResponse({
+        return new OrResponse({
             ...this.response,
             cookies: {
                 ...this.response.cookies,
@@ -178,7 +178,7 @@ export class LrResponse {
                 }
             };
         }
-        return new LrResponse({
+        return new OrResponse({
             ...this.response,
             cookies: {
                 ...this.response.cookies,
@@ -188,7 +188,7 @@ export class LrResponse {
     }
 }
 export function orResponse() {
-    return new LrResponse({
+    return new OrResponse({
         status: 200,
         statusMessage: defaultStatusMessages[200],
         headers: {

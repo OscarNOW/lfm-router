@@ -6,7 +6,7 @@ import type { orResponseObject, httpMethod } from "./response";
 
 import { orNext } from "./handler";
 import { LrHandler } from "./handler";
-import { LrResponse, } from "./response";
+import { OrResponse, } from "./response";
 
 export type orGeneralRouterMatch = {
     type: 'router';
@@ -176,8 +176,8 @@ export class LrRouter<const pathPrefix extends '' | `/${string}`, const handlers
             return orNext as orRouterReturn<this, testMethod, testPath>;
         }
 
-        if (!(response instanceof LrResponse)) {
-            throw new Error(`handler must return LrResponse, got typeof ${typeof response}`);
+        if (!(response instanceof OrResponse)) {
+            throw new Error(`handler must return OrResponse, got typeof ${typeof response}`);
         }
 
         return response as orRouterReturn<this, testMethod, testPath>;
@@ -187,7 +187,7 @@ export class LrRouter<const pathPrefix extends '' | `/${string}`, const handlers
         currentPathPrefix: string,
         match: orGeneralRouterMatchReturn,
         req: orRequest<httpMethod, `/${string}`>
-    ): Promise<LrResponse<orResponseObject> | typeof orNext> {
+    ): Promise<OrResponse<orResponseObject> | typeof orNext> {
         if (match.type === 'handler') {
             const response = await match.handler.execute(currentPathPrefix, req);
 
@@ -195,8 +195,8 @@ export class LrRouter<const pathPrefix extends '' | `/${string}`, const handlers
                 return orNext;
             }
 
-            if (!(response instanceof LrResponse)) {
-                throw new Error(`handler (${Array.isArray(match.handler.methods) ? match.handler.methods.join(', ') : match.handler.methods} ${match.handler.path}) must return LrResponse or orNext, got typeof ${typeof response}`);
+            if (!(response instanceof OrResponse)) {
+                throw new Error(`handler (${Array.isArray(match.handler.methods) ? match.handler.methods.join(', ') : match.handler.methods} ${match.handler.path}) must return OrResponse or orNext, got typeof ${typeof response}`);
             }
 
             return response;
@@ -210,8 +210,8 @@ export class LrRouter<const pathPrefix extends '' | `/${string}`, const handlers
                     continue;
                 }
 
-                if (!(response instanceof LrResponse)) {
-                    throw new Error(`handler must return LrResponse or orNext, got typeof ${typeof response}`);
+                if (!(response instanceof OrResponse)) {
+                    throw new Error(`handler must return OrResponse or orNext, got typeof ${typeof response}`);
                 }
 
                 return response;
