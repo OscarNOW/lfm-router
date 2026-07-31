@@ -39,5 +39,5 @@ export declare function orApp<const pathPrefix extends '' | `/${string}`, const 
     addResponseHeaders?: generalAddResponseHeaders;
     addResponseCookies?: generalAddResponseCookies;
 }>(router: OrRouter<pathPrefix, handlers>, options: options): OrApp<pathPrefix, handlers, options['errorResponse'], options['noHandlerResponse'], unknown extends options['errorResponseFunction'] ? undefined : options['errorResponseFunction'], unknown extends options['addResponseHeaders'] ? undefined : options['addResponseHeaders'], unknown extends options['addResponseCookies'] ? undefined : options['addResponseCookies']>;
-export { };
+export {};
 //# sourceMappingURL=app.d.ts.map

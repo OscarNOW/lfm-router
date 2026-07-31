@@ -1,5 +1,5 @@
 export type { requestData, orRequest, orHandlerRequest } from "./types";
-export type { } from "./node";
+export type {} from "./node";
 export { orFileSchema } from "./node";
 export type { responseCookieOptions, httpMethod, OrResponse, orResponseObject } from "./response";
 export { defaultResponseCookieOptions, orResponse, httpMethods } from "./response";

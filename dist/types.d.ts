@@ -20,22 +20,22 @@ export type orRequest<method extends httpMethod, path extends `/${string}`> = {
     cookies: Record<string, string>;
 };
 export type orHandlerRequest<method extends httpMethod, path extends `/${string}`, params extends Record<string, any>, // any, because it can be transformed with zod
-    query extends Record<string, any>, // any, because it can be transformed with zod
-    files extends Record<string, any>, // any, because it can be transformed with zod
-    body> = {
-        method: method;
-        isHead: method extends 'GET' ? boolean : false;
-        path: path;
-        url: `${path}${string}`;
-        params: params;
-        query: query;
-        body: body;
-        files: files;
-        data: requestData;
-        ip: string;
-        headers: Record<string, string>;
-        cookies: Record<string, string>;
-    };
+query extends Record<string, any>, // any, because it can be transformed with zod
+files extends Record<string, any>, // any, because it can be transformed with zod
+body> = {
+    method: method;
+    isHead: method extends 'GET' ? boolean : false;
+    path: path;
+    url: `${path}${string}`;
+    params: params;
+    query: query;
+    body: body;
+    files: files;
+    data: requestData;
+    ip: string;
+    headers: Record<string, string>;
+    cookies: Record<string, string>;
+};
 export type simplify<T> = T extends object ? {
     [K in keyof T]: T[K];
 } : T;
@@ -54,7 +54,7 @@ export type pathDefinitionToParams<definitionPath extends string> = pathDefiniti
 };
 export type methodsDefinitionToMethods<definitionMethods extends '*' | httpMethod | readonly httpMethod[]> = definitionMethods extends '*' ? httpMethod : definitionMethods extends httpMethod ? definitionMethods : definitionMethods[number];
 export type canRouterCallNext<pathPrefix extends '' | `/${string}`, handlers extends readonly any[], // can't be typed better here
-    testMethod extends httpMethod, testPath extends `/${string}`> = handlers extends readonly [infer firstHandler, ...infer restHandlers] ? (firstHandler extends OrHandler<infer firstHandlerMethods, infer firstHandlerPath, infer firstHandlerValidations, infer firstHandlerCallback> ? (matchRequest<firstHandlerMethods, `${pathPrefix}${firstHandlerPath}`, testMethod, testPath> extends true ? ((typeof orNext) extends Awaited<ReturnType<firstHandlerCallback>> ? canRouterCallNext<pathPrefix, restHandlers, testMethod, testPath> : false) : (canRouterCallNext<pathPrefix, restHandlers, testMethod, testPath>)) : (firstHandler extends OrRouter<infer lastHandlerPathPrefix, infer lastHandlerHandlers> ? (canRouterCallNext<`${pathPrefix}${lastHandlerPathPrefix}`, lastHandlerHandlers, testMethod, testPath> extends true ? canRouterCallNext<pathPrefix, restHandlers, testMethod, testPath> : false) : never)) : true;
+testMethod extends httpMethod, testPath extends `/${string}`> = handlers extends readonly [infer firstHandler, ...infer restHandlers] ? (firstHandler extends OrHandler<infer firstHandlerMethods, infer firstHandlerPath, infer firstHandlerValidations, infer firstHandlerCallback> ? (matchRequest<firstHandlerMethods, `${pathPrefix}${firstHandlerPath}`, testMethod, testPath> extends true ? ((typeof orNext) extends Awaited<ReturnType<firstHandlerCallback>> ? canRouterCallNext<pathPrefix, restHandlers, testMethod, testPath> : false) : (canRouterCallNext<pathPrefix, restHandlers, testMethod, testPath>)) : (firstHandler extends OrRouter<infer lastHandlerPathPrefix, infer lastHandlerHandlers> ? (canRouterCallNext<`${pathPrefix}${lastHandlerPathPrefix}`, lastHandlerHandlers, testMethod, testPath> extends true ? canRouterCallNext<pathPrefix, restHandlers, testMethod, testPath> : false) : never)) : true;
 export type validationsToRequirements<validations extends any> = (validations extends {
     body: z.ZodType;
 } ? {
@@ -68,5 +68,5 @@ export type validationsToRequirements<validations extends any> = (validations ex
 } ? {
     files: z.input<validations['files']>;
 } : unknown);
-export { };
+export {};
 //# sourceMappingURL=types.d.ts.map

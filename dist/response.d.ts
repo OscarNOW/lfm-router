@@ -178,5 +178,5 @@ export declare function orResponse(): OrResponse<{
     };
     readonly cookies: {};
 }>;
-export { };
+export {};
 //# sourceMappingURL=response.d.ts.map
