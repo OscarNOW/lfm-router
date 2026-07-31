@@ -10,7 +10,7 @@ import { OrResponse, } from "./response";
 
 export type orGeneralRouterMatch = {
     type: 'router';
-    router: LrRouter<'' | `/${string}`, readonly generalHandlerOrRouter[]>;
+    router: OrRouter<'' | `/${string}`, readonly generalHandlerOrRouter[]>;
     matches: orGeneralRouterMatchReturn[];
 };
 
@@ -49,14 +49,14 @@ type routerMatchReturnInternal<
                 routerMatchReturnInternal<pathPrefix, restHandlers, testMethod, testPath>
             )
         ) : (
-            firstHandler extends LrRouter<infer firstHandlerPathPrefix, infer firstHandlerHandlers>
+            firstHandler extends OrRouter<infer firstHandlerPathPrefix, infer firstHandlerHandlers>
             ? (
                 routerMatchReturnInternal<`${pathPrefix}${firstHandlerPathPrefix}`, firstHandlerHandlers, testMethod, testPath> extends readonly [...infer firstElements, infer lastElement]
                 ? (
                     [
                         {
                             type: 'router';
-                            router: LrRouter<firstHandlerPathPrefix, firstHandlerHandlers>;
+                            router: OrRouter<firstHandlerPathPrefix, firstHandlerHandlers>;
                             matches: [...firstElements, lastElement];
                         },
                         ...routerMatchReturnInternal<pathPrefix, restHandlers, testMethod, testPath>
@@ -76,13 +76,13 @@ type routerMatchReturn<
 > =
     {
         type: 'router';
-        router: LrRouter<pathPrefix, handlers>;
+        router: OrRouter<pathPrefix, handlers>;
         matches: routerMatchReturnInternal<pathPrefix, handlers, testMethod, testPath>;
     };
 
-export type generalHandlerOrRouter = OrHandler<any, any, any, any> | LrRouter<any, any>;
+export type generalHandlerOrRouter = OrHandler<any, any, any, any> | OrRouter<any, any>;
 
-export class LrRouter<const pathPrefix extends '' | `/${string}`, const handlers extends readonly generalHandlerOrRouter[]> {
+export class OrRouter<const pathPrefix extends '' | `/${string}`, const handlers extends readonly generalHandlerOrRouter[]> {
     pathPrefix: pathPrefix;
     handlers: handlers;
 
@@ -101,7 +101,7 @@ export class LrRouter<const pathPrefix extends '' | `/${string}`, const handlers
         }
 
         for (const handler of handlers) {
-            if (!(handler instanceof OrHandler) && !(handler instanceof LrRouter)) {
+            if (!(handler instanceof OrHandler) && !(handler instanceof OrRouter)) {
                 throw new Error(`Invalid handler: ${handler}`);
             }
         }
@@ -151,7 +151,7 @@ export class LrRouter<const pathPrefix extends '' | `/${string}`, const handlers
                         handler
                     });
                 }
-            } else if (handler instanceof LrRouter) {
+            } else if (handler instanceof OrRouter) {
                 const match = handler.#matchInternal(currentPathPrefix, method, path);
 
                 if (match.matches.length > 0) {
@@ -249,7 +249,7 @@ type routerReturnInternal<
             )
             : routerReturnInternal<pathPrefix, restHandlers, testMethod, testPath>
         ) : (
-            firstHandler extends LrRouter<infer firstHandlerPathPrefix, infer firstHandlerHandlers>
+            firstHandler extends OrRouter<infer firstHandlerPathPrefix, infer firstHandlerHandlers>
             ? (
                 routerReturnInternal<`${pathPrefix}${firstHandlerPathPrefix}`, firstHandlerHandlers, testMethod, testPath>
                 | (
@@ -266,11 +266,11 @@ type routerReturnInternal<
     );
 
 export type orRouterReturn<
-    router extends LrRouter<'' | `/${string}`, readonly generalHandlerOrRouter[]>,
+    router extends OrRouter<'' | `/${string}`, readonly generalHandlerOrRouter[]>,
     testMethod extends httpMethod,
     testPath extends `/${string}`
 > =
-    router extends LrRouter<infer pathPrefix, infer handlers>
+    router extends OrRouter<infer pathPrefix, infer handlers>
     ? (
         routerReturnInternal<pathPrefix, handlers, testMethod, testPath>
         | (
@@ -300,7 +300,7 @@ type routerRequirementsInternal<
                 )
             ) : routerRequirementsInternal<pathPrefix, restHandlers, testMethod, testPath>
         ) : (
-            firstHandler extends LrRouter<infer firstHandlerPathPrefix, infer firstHandlerHandlers>
+            firstHandler extends OrRouter<infer firstHandlerPathPrefix, infer firstHandlerHandlers>
             ? (
                 routerRequirementsInternal<`${pathPrefix}${firstHandlerPathPrefix}`, firstHandlerHandlers, testMethod, testPath>
                 & (
@@ -318,15 +318,15 @@ type routerRequirementsInternal<
     ;
 
 export type orRouterRequirements<
-    router extends LrRouter<'' | `/${string}`, readonly generalHandlerOrRouter[]>,
+    router extends OrRouter<'' | `/${string}`, readonly generalHandlerOrRouter[]>,
     testMethod extends httpMethod,
     testPath extends `/${string}`
 > =
-    router extends LrRouter<infer pathPrefix, infer handlers>
+    router extends OrRouter<infer pathPrefix, infer handlers>
     ? (
         simplifyRequirements<routerRequirementsInternal<pathPrefix, handlers, testMethod, testPath>>
     ) : never;
 
-export function orRouter<const pathPrefix extends '' | `/${string}`, const handlers extends readonly generalHandlerOrRouter[]>(pathPrefix: pathPrefix, handlers: handlers): LrRouter<pathPrefix, handlers> {
-    return new LrRouter(pathPrefix, handlers);
+export function orRouter<const pathPrefix extends '' | `/${string}`, const handlers extends readonly generalHandlerOrRouter[]>(pathPrefix: pathPrefix, handlers: handlers): OrRouter<pathPrefix, handlers> {
+    return new OrRouter(pathPrefix, handlers);
 }

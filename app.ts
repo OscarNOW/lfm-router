@@ -3,7 +3,7 @@
 import { OrResponse } from "./response";
 import { sendNodeResponse, transformNodeRequest } from "./node";
 import { orNext } from "./handler";
-import { LrRouter } from "./router";
+import { OrRouter } from "./router";
 
 import type { canRouterCallNext, orRequest } from "./types";
 import type { orResponseObject, responseCookieOptions, responseWithCookies, responseWithHeaders, httpMethod } from "./response";
@@ -44,16 +44,16 @@ class OrApp<
     const addResponseHeaders extends generalAddResponseHeaders | undefined,
     const addResponseCookies extends generalAddResponseCookies | undefined
 > {
-    router: LrRouter<pathPrefix, handlers>;
+    router: OrRouter<pathPrefix, handlers>;
     errorResponse: errorResponse;
     errorResponseFunction: errorResponseFunction;
     noHandlerResponse: noHandlerResponse;
     addResponseHeaders: addResponseHeaders;
     addResponseCookies: addResponseCookies;
 
-    constructor(router: LrRouter<pathPrefix, handlers>, errorResponse: errorResponse, noHandlerResponse: noHandlerResponse, errorResponseFunction: errorResponseFunction, addResponseHeaders: addResponseHeaders, addResponseCookies: addResponseCookies) {
-        if (!(router instanceof LrRouter)) {
-            throw new Error(`router must be instanceof LrRouter, got typeof ${typeof router}`);
+    constructor(router: OrRouter<pathPrefix, handlers>, errorResponse: errorResponse, noHandlerResponse: noHandlerResponse, errorResponseFunction: errorResponseFunction, addResponseHeaders: addResponseHeaders, addResponseCookies: addResponseCookies) {
+        if (!(router instanceof OrRouter)) {
+            throw new Error(`router must be instanceof OrRouter, got typeof ${typeof router}`);
         }
 
         this.router = router;
@@ -229,7 +229,7 @@ export type orAppReturn<
     > ?
     (
         | responseWrapper<addResponseHeaders, addResponseCookies,
-            Exclude<orRouterReturn<LrRouter<pathPrefix, handlers>, testMethod, testPath>, typeof orNext>
+            Exclude<orRouterReturn<OrRouter<pathPrefix, handlers>, testMethod, testPath>, typeof orNext>
         >['response']
         | responseWrapper<addResponseHeaders, addResponseCookies, (
             errorResponseFunction extends (...args: any[]) => infer returnErrorResponseFunction
@@ -273,7 +273,7 @@ export function orApp<
         addResponseHeaders?: generalAddResponseHeaders;
         addResponseCookies?: generalAddResponseCookies;
     }
->(router: LrRouter<pathPrefix, handlers>, options: options):
+>(router: OrRouter<pathPrefix, handlers>, options: options):
     OrApp<
         pathPrefix,
         handlers,

@@ -2,7 +2,7 @@
 import { orNext } from "./handler";
 import { OrHandler } from "./handler";
 import { OrResponse, } from "./response";
-export class LrRouter {
+export class OrRouter {
     pathPrefix;
     handlers;
     constructor(pathPrefix, handlers) {
@@ -16,7 +16,7 @@ export class LrRouter {
             throw new Error(`Invalid handlers: ${handlers}`);
         }
         for (const handler of handlers) {
-            if (!(handler instanceof OrHandler) && !(handler instanceof LrRouter)) {
+            if (!(handler instanceof OrHandler) && !(handler instanceof OrRouter)) {
                 throw new Error(`Invalid handler: ${handler}`);
             }
         }
@@ -56,7 +56,7 @@ export class LrRouter {
                     });
                 }
             }
-            else if (handler instanceof LrRouter) {
+            else if (handler instanceof OrRouter) {
                 const match = handler.#matchInternal(currentPathPrefix, method, path);
                 if (match.matches.length > 0) {
                     matches.push(match);
@@ -109,5 +109,5 @@ export class LrRouter {
 }
 ;
 export function orRouter(pathPrefix, handlers) {
-    return new LrRouter(pathPrefix, handlers);
+    return new OrRouter(pathPrefix, handlers);
 }

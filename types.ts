@@ -2,7 +2,7 @@
 
 import type z from "zod";
 import type { OrHandler, orNext } from "./handler";
-import type { LrRouter } from "./router";
+import type { OrRouter } from "./router";
 import type { httpMethod } from "./response";
 import type { file } from "./node";
 
@@ -202,7 +202,7 @@ export type canRouterCallNext<
                 canRouterCallNext<pathPrefix, restHandlers, testMethod, testPath>
             )
         ) : (
-            firstHandler extends LrRouter<infer lastHandlerPathPrefix, infer lastHandlerHandlers>
+            firstHandler extends OrRouter<infer lastHandlerPathPrefix, infer lastHandlerHandlers>
             ? (
                 canRouterCallNext<`${pathPrefix}${lastHandlerPathPrefix}`, lastHandlerHandlers, testMethod, testPath> extends true
                 ? canRouterCallNext<pathPrefix, restHandlers, testMethod, testPath>

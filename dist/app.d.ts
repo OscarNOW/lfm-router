@@ -1,6 +1,6 @@
 import { OrResponse } from "./response";
 import { orNext } from "./handler";
-import { LrRouter } from "./router";
+import { OrRouter } from "./router";
 import type { canRouterCallNext, orRequest } from "./types";
 import type { orResponseObject, responseCookieOptions, responseWithCookies, responseWithHeaders, httpMethod } from "./response";
 import type { generalHandlerOrRouter, orRouterRequirements, orRouterReturn } from "./router";
@@ -14,13 +14,13 @@ type generalAddResponseCookies = (req: orRequest<httpMethod, `/${string}`>, res:
     value: string;
 } & Partial<responseCookieOptions>>>;
 declare class OrApp<const pathPrefix extends '' | `/${string}`, const handlers extends readonly generalHandlerOrRouter[], const errorResponse extends OrResponse<orResponseObject>, const noHandlerResponse extends noHandlerResponseFunction, const errorResponseFunction extends generalErrorResponseFunction | undefined, const addResponseHeaders extends generalAddResponseHeaders | undefined, const addResponseCookies extends generalAddResponseCookies | undefined> {
-    router: LrRouter<pathPrefix, handlers>;
+    router: OrRouter<pathPrefix, handlers>;
     errorResponse: errorResponse;
     errorResponseFunction: errorResponseFunction;
     noHandlerResponse: noHandlerResponse;
     addResponseHeaders: addResponseHeaders;
     addResponseCookies: addResponseCookies;
-    constructor(router: LrRouter<pathPrefix, handlers>, errorResponse: errorResponse, noHandlerResponse: noHandlerResponse, errorResponseFunction: errorResponseFunction, addResponseHeaders: addResponseHeaders, addResponseCookies: addResponseCookies);
+    constructor(router: OrRouter<pathPrefix, handlers>, errorResponse: errorResponse, noHandlerResponse: noHandlerResponse, errorResponseFunction: errorResponseFunction, addResponseHeaders: addResponseHeaders, addResponseCookies: addResponseCookies);
     execute<const testMethod extends httpMethod, const testPath extends `/${string}`>(req: orRequest<testMethod, testPath>): Promise<orAppReturn<this, testMethod, testPath>>;
     nodeExecute(nodeReq: IncomingMessage, nodeRes: ServerResponse): Promise<void>;
     createServer(): Server;
@@ -30,7 +30,7 @@ type responseCookiesWrapper<addResponseCookies extends generalAddResponseCookies
     value: string;
 } & Partial<responseCookieOptions>> ? responseWithCookies<response, Awaited<responseCookies>> : response) : response;
 type responseWrapper<addResponseHeaders extends generalAddResponseHeaders | undefined, addResponseCookies extends generalAddResponseCookies | undefined, response extends OrResponse<orResponseObject>> = response extends OrResponse<infer responseObject> ? OrResponse<responseHeadersWrapper<addResponseHeaders, responseCookiesWrapper<addResponseCookies, responseObject>>> : never;
-export type orAppReturn<app extends OrApp<'' | `/${string}`, readonly generalHandlerOrRouter[], OrResponse<orResponseObject>, noHandlerResponseFunction, generalErrorResponseFunction | undefined, generalAddResponseHeaders | undefined, generalAddResponseCookies | undefined>, testMethod extends httpMethod, testPath extends `/${string}`> = app extends OrApp<infer pathPrefix, infer handlers, infer errorResponse, infer noHandlerResponse, infer errorResponseFunction, infer addResponseHeaders, infer addResponseCookies> ? (responseWrapper<addResponseHeaders, addResponseCookies, Exclude<orRouterReturn<LrRouter<pathPrefix, handlers>, testMethod, testPath>, typeof orNext>>['response'] | responseWrapper<addResponseHeaders, addResponseCookies, (errorResponseFunction extends (...args: any[]) => infer returnErrorResponseFunction ? (Awaited<returnErrorResponseFunction> extends OrResponse<orResponseObject> ? Awaited<returnErrorResponseFunction> : never) : never)>['response'] | responseWrapper<addResponseHeaders, addResponseCookies, (canRouterCallNext<pathPrefix, handlers, testMethod, testPath> extends true ? Awaited<ReturnType<noHandlerResponse>> : never)>['response'] | errorResponse['response']) : never;
+export type orAppReturn<app extends OrApp<'' | `/${string}`, readonly generalHandlerOrRouter[], OrResponse<orResponseObject>, noHandlerResponseFunction, generalErrorResponseFunction | undefined, generalAddResponseHeaders | undefined, generalAddResponseCookies | undefined>, testMethod extends httpMethod, testPath extends `/${string}`> = app extends OrApp<infer pathPrefix, infer handlers, infer errorResponse, infer noHandlerResponse, infer errorResponseFunction, infer addResponseHeaders, infer addResponseCookies> ? (responseWrapper<addResponseHeaders, addResponseCookies, Exclude<orRouterReturn<OrRouter<pathPrefix, handlers>, testMethod, testPath>, typeof orNext>>['response'] | responseWrapper<addResponseHeaders, addResponseCookies, (errorResponseFunction extends (...args: any[]) => infer returnErrorResponseFunction ? (Awaited<returnErrorResponseFunction> extends OrResponse<orResponseObject> ? Awaited<returnErrorResponseFunction> : never) : never)>['response'] | responseWrapper<addResponseHeaders, addResponseCookies, (canRouterCallNext<pathPrefix, handlers, testMethod, testPath> extends true ? Awaited<ReturnType<noHandlerResponse>> : never)>['response'] | errorResponse['response']) : never;
 export type orAppRequirements<app extends OrApp<'' | `/${string}`, readonly generalHandlerOrRouter[], OrResponse<orResponseObject>, noHandlerResponseFunction, generalErrorResponseFunction | undefined, generalAddResponseHeaders | undefined, generalAddResponseCookies | undefined>, testMethod extends httpMethod, testPath extends `/${string}`> = orRouterRequirements<app['router'], testMethod, testPath>;
 export declare function orApp<const pathPrefix extends '' | `/${string}`, const handlers extends readonly generalHandlerOrRouter[], const options extends {
     errorResponse: OrResponse<orResponseObject>;
@@ -38,6 +38,6 @@ export declare function orApp<const pathPrefix extends '' | `/${string}`, const 
     errorResponseFunction?: generalErrorResponseFunction;
     addResponseHeaders?: generalAddResponseHeaders;
     addResponseCookies?: generalAddResponseCookies;
-}>(router: LrRouter<pathPrefix, handlers>, options: options): OrApp<pathPrefix, handlers, options['errorResponse'], options['noHandlerResponse'], unknown extends options['errorResponseFunction'] ? undefined : options['errorResponseFunction'], unknown extends options['addResponseHeaders'] ? undefined : options['addResponseHeaders'], unknown extends options['addResponseCookies'] ? undefined : options['addResponseCookies']>;
+}>(router: OrRouter<pathPrefix, handlers>, options: options): OrApp<pathPrefix, handlers, options['errorResponse'], options['noHandlerResponse'], unknown extends options['errorResponseFunction'] ? undefined : options['errorResponseFunction'], unknown extends options['addResponseHeaders'] ? undefined : options['addResponseHeaders'], unknown extends options['addResponseCookies'] ? undefined : options['addResponseCookies']>;
 export { };
 //# sourceMappingURL=app.d.ts.map

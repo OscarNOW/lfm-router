@@ -1,6 +1,6 @@
 import type z from "zod";
 import type { OrHandler, orNext } from "./handler";
-import type { LrRouter } from "./router";
+import type { OrRouter } from "./router";
 import type { httpMethod } from "./response";
 import type { file } from "./node";
 export interface requestData {
@@ -54,7 +54,7 @@ export type pathDefinitionToParams<definitionPath extends string> = pathDefiniti
 };
 export type methodsDefinitionToMethods<definitionMethods extends '*' | httpMethod | readonly httpMethod[]> = definitionMethods extends '*' ? httpMethod : definitionMethods extends httpMethod ? definitionMethods : definitionMethods[number];
 export type canRouterCallNext<pathPrefix extends '' | `/${string}`, handlers extends readonly any[], // can't be typed better here
-    testMethod extends httpMethod, testPath extends `/${string}`> = handlers extends readonly [infer firstHandler, ...infer restHandlers] ? (firstHandler extends OrHandler<infer firstHandlerMethods, infer firstHandlerPath, infer firstHandlerValidations, infer firstHandlerCallback> ? (matchRequest<firstHandlerMethods, `${pathPrefix}${firstHandlerPath}`, testMethod, testPath> extends true ? ((typeof orNext) extends Awaited<ReturnType<firstHandlerCallback>> ? canRouterCallNext<pathPrefix, restHandlers, testMethod, testPath> : false) : (canRouterCallNext<pathPrefix, restHandlers, testMethod, testPath>)) : (firstHandler extends LrRouter<infer lastHandlerPathPrefix, infer lastHandlerHandlers> ? (canRouterCallNext<`${pathPrefix}${lastHandlerPathPrefix}`, lastHandlerHandlers, testMethod, testPath> extends true ? canRouterCallNext<pathPrefix, restHandlers, testMethod, testPath> : false) : never)) : true;
+    testMethod extends httpMethod, testPath extends `/${string}`> = handlers extends readonly [infer firstHandler, ...infer restHandlers] ? (firstHandler extends OrHandler<infer firstHandlerMethods, infer firstHandlerPath, infer firstHandlerValidations, infer firstHandlerCallback> ? (matchRequest<firstHandlerMethods, `${pathPrefix}${firstHandlerPath}`, testMethod, testPath> extends true ? ((typeof orNext) extends Awaited<ReturnType<firstHandlerCallback>> ? canRouterCallNext<pathPrefix, restHandlers, testMethod, testPath> : false) : (canRouterCallNext<pathPrefix, restHandlers, testMethod, testPath>)) : (firstHandler extends OrRouter<infer lastHandlerPathPrefix, infer lastHandlerHandlers> ? (canRouterCallNext<`${pathPrefix}${lastHandlerPathPrefix}`, lastHandlerHandlers, testMethod, testPath> extends true ? canRouterCallNext<pathPrefix, restHandlers, testMethod, testPath> : false) : never)) : true;
 export type validationsToRequirements<validations extends any> = (validations extends {
     body: z.ZodType;
 } ? {

@@ -2,7 +2,7 @@
 import { OrResponse } from "./response";
 import { sendNodeResponse, transformNodeRequest } from "./node";
 import { orNext } from "./handler";
-import { LrRouter } from "./router";
+import { OrRouter } from "./router";
 import { createServer } from "node:http";
 class OrApp {
     router;
@@ -12,8 +12,8 @@ class OrApp {
     addResponseHeaders;
     addResponseCookies;
     constructor(router, errorResponse, noHandlerResponse, errorResponseFunction, addResponseHeaders, addResponseCookies) {
-        if (!(router instanceof LrRouter)) {
-            throw new Error(`router must be instanceof LrRouter, got typeof ${typeof router}`);
+        if (!(router instanceof OrRouter)) {
+            throw new Error(`router must be instanceof OrRouter, got typeof ${typeof router}`);
         }
         this.router = router;
         this.errorResponse = errorResponse;
