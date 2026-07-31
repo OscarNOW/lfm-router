@@ -4,7 +4,7 @@ import { sendNodeResponse, transformNodeRequest } from "./node";
 import { orNext } from "./handler";
 import { LrRouter } from "./router";
 import { createServer } from "node:http";
-class LrApp {
+class OrApp {
     router;
     errorResponse;
     errorResponseFunction;
@@ -110,5 +110,5 @@ export function orApp(router, options) {
     if (typeof options !== 'object') {
         throw new Error(`options must be an object, received typeof ${typeof options}`);
     }
-    return new LrApp(router, options.errorResponse, options.noHandlerResponse, options.errorResponseFunction, options.addResponseHeaders, options.addResponseCookies);
+    return new OrApp(router, options.errorResponse, options.noHandlerResponse, options.errorResponseFunction, options.addResponseHeaders, options.addResponseCookies);
 }

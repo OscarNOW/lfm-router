@@ -35,7 +35,7 @@ type generalAddResponseCookies =
             >
         >;
 
-class LrApp<
+class OrApp<
     const pathPrefix extends '' | `/${string}`,
     const handlers extends readonly generalHandlerOrRouter[],
     const errorResponse extends OrResponse<orResponseObject>,
@@ -206,7 +206,7 @@ type responseWrapper<
     : never;
 
 export type orAppReturn<
-    app extends LrApp<
+    app extends OrApp<
         '' | `/${string}`,
         readonly generalHandlerOrRouter[],
         OrResponse<orResponseObject>,
@@ -218,7 +218,7 @@ export type orAppReturn<
     testMethod extends httpMethod,
     testPath extends `/${string}`
 > =
-    app extends LrApp<
+    app extends OrApp<
         infer pathPrefix,
         infer handlers,
         infer errorResponse,
@@ -249,7 +249,7 @@ export type orAppReturn<
     ) : never;
 
 export type orAppRequirements<
-    app extends LrApp<
+    app extends OrApp<
         '' | `/${string}`,
         readonly generalHandlerOrRouter[],
         OrResponse<orResponseObject>,
@@ -274,7 +274,7 @@ export function orApp<
         addResponseCookies?: generalAddResponseCookies;
     }
 >(router: LrRouter<pathPrefix, handlers>, options: options):
-    LrApp<
+    OrApp<
         pathPrefix,
         handlers,
         options['errorResponse'],
@@ -287,7 +287,7 @@ export function orApp<
         throw new Error(`options must be an object, received typeof ${typeof options}`);
     }
 
-    return new LrApp(
+    return new OrApp(
         router,
         options.errorResponse,
         options.noHandlerResponse,
