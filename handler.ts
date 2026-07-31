@@ -230,14 +230,14 @@ export type orValidationErrors = {
     paramsError: z.ZodError | null;
 };
 
-export type orGeneralLrHandler = LrHandler<
+export type orGeneralOrHandler = OrHandler<
     '*' | httpMethod | readonly httpMethod[],
     `/${string}`,
     generalValidations<'*' | httpMethod | readonly httpMethod[], `/${string}`>,
     orHandlerCallback<httpMethod, `/${string}`, Record<string, any>, Record<string, any>, Record<string, any>, unknown>
 >;
 
-export class LrHandler<
+export class OrHandler<
     const methods extends '*' | httpMethod | readonly httpMethod[],
     const path extends string,
     const validations extends generalValidations<methods, path>,
@@ -379,6 +379,6 @@ export function orHandler<
         validations extends { files: any } ? z.output<validations['files']> : Record<string, file>,
         validations extends { body: any } ? z.output<validations['body']> : unknown
     >
->(methods: methods, path: path, validations: validations, callback: callback): LrHandler<methods, path, validations, callback> {
-    return new LrHandler(methods, path, validations, callback);
+>(methods: methods, path: path, validations: validations, callback: callback): OrHandler<methods, path, validations, callback> {
+    return new OrHandler(methods, path, validations, callback);
 }

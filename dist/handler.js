@@ -148,7 +148,7 @@ function parseParams(pathPrefix, path, reqPath) {
     }
     return params;
 }
-export class LrHandler {
+export class OrHandler {
     methods;
     path;
     validations;
@@ -236,5 +236,5 @@ export class LrHandler {
 }
 ;
 export function orHandler(methods, path, validations, callback) {
-    return new LrHandler(methods, path, validations, callback);
+    return new OrHandler(methods, path, validations, callback);
 }

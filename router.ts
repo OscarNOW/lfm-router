@@ -5,7 +5,7 @@ import type { canRouterCallNext, orRequest, matchRequest, simplifyRequirements, 
 import type { orResponseObject, httpMethod } from "./response";
 
 import { orNext } from "./handler";
-import { LrHandler } from "./handler";
+import { OrHandler } from "./handler";
 import { OrResponse, } from "./response";
 
 export type orGeneralRouterMatch = {
@@ -16,7 +16,7 @@ export type orGeneralRouterMatch = {
 
 export type orGeneralHandlerMatch = {
     type: 'handler';
-    handler: LrHandler<
+    handler: OrHandler<
         '*' | httpMethod | readonly httpMethod[],
         `/${string}`,
         generalValidations<'*' | httpMethod | readonly httpMethod[], `/${string}`>,
@@ -34,14 +34,14 @@ type routerMatchReturnInternal<
 > =
     handlers extends readonly [infer firstHandler, ...infer restHandlers]
     ? (
-        firstHandler extends LrHandler<infer firstHandlerMethods, infer firstHandlerPath, infer firstHandlerValidations, infer firstHandlerCallback>
+        firstHandler extends OrHandler<infer firstHandlerMethods, infer firstHandlerPath, infer firstHandlerValidations, infer firstHandlerCallback>
         ? (
             matchRequest<firstHandlerMethods, `${pathPrefix}${firstHandlerPath}`, testMethod, testPath> extends true
             ? (
                 [
                     {
                         type: 'handler';
-                        handler: LrHandler<firstHandlerMethods, firstHandlerPath, firstHandlerValidations, firstHandlerCallback>;
+                        handler: OrHandler<firstHandlerMethods, firstHandlerPath, firstHandlerValidations, firstHandlerCallback>;
                     },
                     ...routerMatchReturnInternal<pathPrefix, restHandlers, testMethod, testPath>
                 ]
@@ -80,7 +80,7 @@ type routerMatchReturn<
         matches: routerMatchReturnInternal<pathPrefix, handlers, testMethod, testPath>;
     };
 
-export type generalHandlerOrRouter = LrHandler<any, any, any, any> | LrRouter<any, any>;
+export type generalHandlerOrRouter = OrHandler<any, any, any, any> | LrRouter<any, any>;
 
 export class LrRouter<const pathPrefix extends '' | `/${string}`, const handlers extends readonly generalHandlerOrRouter[]> {
     pathPrefix: pathPrefix;
@@ -101,7 +101,7 @@ export class LrRouter<const pathPrefix extends '' | `/${string}`, const handlers
         }
 
         for (const handler of handlers) {
-            if (!(handler instanceof LrHandler) && !(handler instanceof LrRouter)) {
+            if (!(handler instanceof OrHandler) && !(handler instanceof LrRouter)) {
                 throw new Error(`Invalid handler: ${handler}`);
             }
         }
@@ -142,7 +142,7 @@ export class LrRouter<const pathPrefix extends '' | `/${string}`, const handlers
         let matches: orGeneralRouterMatchReturn[] = [];
 
         for (const handler of this.handlers) {
-            if (handler instanceof LrHandler) {
+            if (handler instanceof OrHandler) {
                 const match = handler.match(method, restPath as `/${string}`);
 
                 if (match) {
@@ -230,7 +230,7 @@ type routerReturnInternal<
 > =
     handlers extends readonly [infer firstHandler, ...infer restHandlers]
     ? (
-        firstHandler extends LrHandler<infer firstHandlerMethods, infer firstHandlerPath, infer firstHandlerValidations, infer firstHandlerCallback>
+        firstHandler extends OrHandler<infer firstHandlerMethods, infer firstHandlerPath, infer firstHandlerValidations, infer firstHandlerCallback>
         ? (
             matchRequest<firstHandlerMethods, `${pathPrefix}${firstHandlerPath}`, testMethod, testPath> extends true
             ? (
@@ -288,7 +288,7 @@ type routerRequirementsInternal<
 > =
     handlers extends readonly [infer firstHandler, ...infer restHandlers]
     ? (
-        firstHandler extends LrHandler<infer firstHandlerMethods, infer firstHandlerPath, infer firstHandlerValidations, infer firstHandlerCallback>
+        firstHandler extends OrHandler<infer firstHandlerMethods, infer firstHandlerPath, infer firstHandlerValidations, infer firstHandlerCallback>
         ? (
             matchRequest<firstHandlerMethods, `${pathPrefix}${firstHandlerPath}`, testMethod, testPath> extends true
             ? (

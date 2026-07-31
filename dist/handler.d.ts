@@ -34,8 +34,8 @@ export type orValidationErrors = {
     queryError: z.ZodError | null;
     paramsError: z.ZodError | null;
 };
-export type orGeneralLrHandler = LrHandler<'*' | httpMethod | readonly httpMethod[], `/${string}`, generalValidations<'*' | httpMethod | readonly httpMethod[], `/${string}`>, orHandlerCallback<httpMethod, `/${string}`, Record<string, any>, Record<string, any>, Record<string, any>, unknown>>;
-export declare class LrHandler<const methods extends '*' | httpMethod | readonly httpMethod[], const path extends string, const validations extends generalValidations<methods, path>, const callback extends orHandlerCallback<methodsDefinitionToMethods<methods>, pathDefinitionToType<path>, validations extends {
+export type orGeneralOrHandler = OrHandler<'*' | httpMethod | readonly httpMethod[], `/${string}`, generalValidations<'*' | httpMethod | readonly httpMethod[], `/${string}`>, orHandlerCallback<httpMethod, `/${string}`, Record<string, any>, Record<string, any>, Record<string, any>, unknown>>;
+export declare class OrHandler<const methods extends '*' | httpMethod | readonly httpMethod[], const path extends string, const validations extends generalValidations<methods, path>, const callback extends orHandlerCallback<methodsDefinitionToMethods<methods>, pathDefinitionToType<path>, validations extends {
     params: any;
 } ? z.output<validations['params']> : pathDefinitionToParams<path>, validations extends {
     query: any;
@@ -62,6 +62,6 @@ export declare function orHandler<const methods extends '*' | httpMethod | reado
     files: any;
 } ? z.output<validations['files']> : Record<string, file>, validations extends {
     body: any;
-} ? z.output<validations['body']> : unknown>>(methods: methods, path: path, validations: validations, callback: callback): LrHandler<methods, path, validations, callback>;
+} ? z.output<validations['body']> : unknown>>(methods: methods, path: path, validations: validations, callback: callback): OrHandler<methods, path, validations, callback>;
 export { };
 //# sourceMappingURL=handler.d.ts.map

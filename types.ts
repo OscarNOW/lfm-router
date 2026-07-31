@@ -1,7 +1,7 @@
 // © 2026 Oscar Knap - Alle rechten voorbehouden
 
 import type z from "zod";
-import type { LrHandler, orNext } from "./handler";
+import type { OrHandler, orNext } from "./handler";
 import type { LrRouter } from "./router";
 import type { httpMethod } from "./response";
 import type { file } from "./node";
@@ -191,7 +191,7 @@ export type canRouterCallNext<
 > =
     handlers extends readonly [infer firstHandler, ...infer restHandlers]
     ? (
-        firstHandler extends LrHandler<infer firstHandlerMethods, infer firstHandlerPath, infer firstHandlerValidations, infer firstHandlerCallback>
+        firstHandler extends OrHandler<infer firstHandlerMethods, infer firstHandlerPath, infer firstHandlerValidations, infer firstHandlerCallback>
         ? (
             matchRequest<firstHandlerMethods, `${pathPrefix}${firstHandlerPath}`, testMethod, testPath> extends true
             ? (

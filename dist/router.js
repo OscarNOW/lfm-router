@@ -1,6 +1,6 @@
 // © 2026 Oscar Knap - Alle rechten voorbehouden
 import { orNext } from "./handler";
-import { LrHandler } from "./handler";
+import { OrHandler } from "./handler";
 import { OrResponse, } from "./response";
 export class LrRouter {
     pathPrefix;
@@ -16,7 +16,7 @@ export class LrRouter {
             throw new Error(`Invalid handlers: ${handlers}`);
         }
         for (const handler of handlers) {
-            if (!(handler instanceof LrHandler) && !(handler instanceof LrRouter)) {
+            if (!(handler instanceof OrHandler) && !(handler instanceof LrRouter)) {
                 throw new Error(`Invalid handler: ${handler}`);
             }
         }
@@ -47,7 +47,7 @@ export class LrRouter {
         }
         let matches = [];
         for (const handler of this.handlers) {
-            if (handler instanceof LrHandler) {
+            if (handler instanceof OrHandler) {
                 const match = handler.match(method, restPath);
                 if (match) {
                     matches.push({
